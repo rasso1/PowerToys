@@ -281,6 +281,9 @@
   <data name="Type_HoldEnter" xml:space="preserve">
     <value>Hold Enter to continue</value>
   </data>
+  <data name="Type_ScanCodeMode" xml:space="preserve">
+    <value>Enable scan code mode for special keys</value>
+  </data>
   <data name="Type_HoldEsc" xml:space="preserve">
     <value>Hold Esc to discard</value>
   </data>

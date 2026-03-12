@@ -359,7 +359,7 @@ Helpers::KeyboardHookDecision KeyboardManagerState::DetectSingleRemapKeyUIBacken
         // detect the key if it is pressed down
         if (data->wParam == WM_KEYDOWN || data->wParam == WM_SYSKEYDOWN)
         {
-            SelectDetectedRemapKey(data->lParam->vkCode);
+            SelectDetectedRemapKey(ResolveDetectedKey(data));
         }
 
         // Suppress the keyboard event
@@ -389,12 +389,12 @@ Helpers::KeyboardHookDecision KeyboardManagerState::DetectShortcutUIBackend(Lowl
         // Add the key if it is pressed down
         if (data->wParam == WM_KEYDOWN || data->wParam == WM_SYSKEYDOWN)
         {
-            SelectDetectedShortcut(data->lParam->vkCode);
+            SelectDetectedShortcut(ResolveDetectedKey(data));
         }
         // Remove the key if it has been released
         else if (data->wParam == WM_KEYUP || data->wParam == WM_SYSKEYUP)
         {
-            ResetDetectedShortcutKey(data->lParam->vkCode);
+            ResetDetectedShortcutKey(ResolveDetectedKey(data));
         }
 
         // Suppress the keyboard event
@@ -452,6 +452,24 @@ void KeyboardManagerState::ClearRegisteredKeyDelays()
 {
     std::lock_guard l(keyDelays_mutex);
     keyDelays.clear();
+}
+
+DWORD KeyboardManagerState::ResolveDetectedKey(LowlevelKeyboardEvent* data) const
+{
+    if (!UseScanCodeForDetection)
+    {
+        return data->lParam->vkCode;
+    }
+
+    const bool isExtended = (data->lParam->flags & LLKHF_EXTENDED) != 0;
+    UINT scanCode = data->lParam->scanCode;
+    if (isExtended)
+    {
+        scanCode |= 0xE000;
+    }
+
+    UINT keyFromScanCode = MapVirtualKey(scanCode, MAPVK_VSC_TO_VK_EX);
+    return keyFromScanCode != 0 ? keyFromScanCode : data->lParam->vkCode;
 }
 
 void KBMEditor::KeyboardManagerState::ClearStoredShortcut()

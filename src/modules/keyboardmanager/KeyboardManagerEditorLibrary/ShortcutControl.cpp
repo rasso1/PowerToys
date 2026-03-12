@@ -972,6 +972,7 @@ void ShortcutControl::CreateDetectShortcutWindow(winrt::Windows::Foundation::IIn
     ContentDialog detectShortcutBox;
     ToggleSwitch allowChordSwitch;
     ToggleSwitch exactMatchSwitch;
+    ToggleSwitch scanCodeModeSwitch;
 
     // ContentDialog requires manually setting the XamlRoot (https://learn.microsoft.com/uwp/api/windows.ui.xaml.controls.contentdialog#contentdialog-in-appwindow-or-xaml-islands)
     detectShortcutBox.XamlRoot(xamlRoot);
@@ -1173,6 +1174,30 @@ void ShortcutControl::CreateDetectShortcutWindow(winrt::Windows::Foundation::IIn
     keyStackPanel2.Margin({ 0, 20, 0, 0 });
     keyStackPanel2.Visibility(Visibility::Collapsed);
     stackPanel.Children().Append(keyStackPanel2);
+
+    Windows::UI::Xaml::Controls::StackPanel scanCodeModeStackPanel;
+    TextBlock scanCodeModeText;
+    scanCodeModeText.Text(GET_RESOURCE_STRING(IDS_TYPE_SCANCODEMODE));
+    scanCodeModeText.FontSize(12);
+    scanCodeModeText.Margin({ 0, 12, 0, 0 });
+    scanCodeModeText.TextAlignment(TextAlignment::Center);
+    scanCodeModeStackPanel.VerticalAlignment(VerticalAlignment::Center);
+    scanCodeModeStackPanel.Orientation(Orientation::Horizontal);
+
+    scanCodeModeSwitch.OnContent(nullptr);
+    scanCodeModeSwitch.OffContent(nullptr);
+    scanCodeModeSwitch.Margin({ 12, 12, 0, 0 });
+    scanCodeModeSwitch.IsOn(keyboardManagerState.UseScanCodeForDetection);
+
+    scanCodeModeStackPanel.Children().Append(scanCodeModeText);
+    scanCodeModeStackPanel.Children().Append(scanCodeModeSwitch);
+    stackPanel.Children().Append(scanCodeModeStackPanel);
+
+    auto scanCodeModeToggled = [scanCodeModeSwitch, &keyboardManagerState](auto const&, auto const&) {
+        keyboardManagerState.UseScanCodeForDetection = scanCodeModeSwitch.IsOn();
+    };
+
+    scanCodeModeSwitch.Toggled(scanCodeModeToggled);
 
     // Detect Chord
     Windows::UI::Xaml::Controls::StackPanel chordStackPanel;

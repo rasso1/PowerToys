@@ -289,6 +289,7 @@ void SingleKeyRemapControl::createDetectKeyWindow(winrt::Windows::Foundation::II
 {
     // ContentDialog for detecting remap key. This is the parent UI element.
     ContentDialog detectRemapKeyBox;
+    ToggleSwitch scanCodeModeSwitch;
 
     // ContentDialog requires manually setting the XamlRoot (https://learn.microsoft.com/uwp/api/windows.ui.xaml.controls.contentdialog#contentdialog-in-appwindow-or-xaml-islands)
     detectRemapKeyBox.XamlRoot(xamlRoot);
@@ -414,6 +415,30 @@ void SingleKeyRemapControl::createDetectKeyWindow(winrt::Windows::Foundation::II
     Windows::UI::Xaml::Controls::StackPanel keyStackPanel;
     keyStackPanel.Orientation(Orientation::Horizontal);
     stackPanel.Children().Append(keyStackPanel);
+
+    Windows::UI::Xaml::Controls::StackPanel scanCodeModeStackPanel;
+    TextBlock scanCodeModeText;
+    scanCodeModeText.Text(GET_RESOURCE_STRING(IDS_TYPE_SCANCODEMODE));
+    scanCodeModeText.FontSize(12);
+    scanCodeModeText.Margin({ 0, 12, 0, 0 });
+    scanCodeModeText.TextAlignment(TextAlignment::Center);
+    scanCodeModeStackPanel.VerticalAlignment(VerticalAlignment::Center);
+    scanCodeModeStackPanel.Orientation(Orientation::Horizontal);
+
+    scanCodeModeSwitch.OnContent(nullptr);
+    scanCodeModeSwitch.OffContent(nullptr);
+    scanCodeModeSwitch.Margin({ 12, 12, 0, 0 });
+    scanCodeModeSwitch.IsOn(keyboardManagerState.UseScanCodeForDetection);
+
+    scanCodeModeStackPanel.Children().Append(scanCodeModeText);
+    scanCodeModeStackPanel.Children().Append(scanCodeModeSwitch);
+    stackPanel.Children().Append(scanCodeModeStackPanel);
+
+    auto scanCodeModeToggled = [scanCodeModeSwitch, &keyboardManagerState](auto const&, auto const&) {
+        keyboardManagerState.UseScanCodeForDetection = scanCodeModeSwitch.IsOn();
+    };
+
+    scanCodeModeSwitch.Toggled(scanCodeModeToggled);
 
     TextBlock holdEscInfo;
     holdEscInfo.Text(GET_RESOURCE_STRING(IDS_TYPE_HOLDESC));
