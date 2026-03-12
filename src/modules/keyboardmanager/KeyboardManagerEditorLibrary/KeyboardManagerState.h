@@ -92,6 +92,10 @@ namespace KBMEditor
 
         bool exactMatch = false;
 
+        // If true, detect keys by converting hardware scan codes to virtual keys.
+        // This helps detect some special keys reported inconsistently through vkCode.
+        bool UseScanCodeForDetection = false;
+
         // Stores the keyboard layout
         LayoutMap keyboardMap;
 
@@ -170,5 +174,8 @@ namespace KBMEditor
 
         // Reset the shortcut (backend) state after releasing a key.
         void ResetDetectedShortcutKey(DWORD key);
+
+        // Resolve the key code from a hook event based on current detection mode.
+        DWORD ResolveDetectedKey(LowlevelKeyboardEvent* data) const;
     };
 }
